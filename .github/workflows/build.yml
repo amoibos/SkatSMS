@@ -1,0 +1,33 @@
+name: Build Skat SMS ROM
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install SDCC & build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sdcc make python3 build-essential
+
+      - name: Build local makesms for Linux (ensure executable)
+        run: |
+          make -C libs/devkitSMS/tools/makesms/src
+          cp libs/devkitSMS/tools/makesms/src/makesms libs/devkitSMS/tools/makesms/Linux/makesms
+          chmod +x libs/devkitSMS/tools/makesms/Linux/makesms
+
+      - name: Build skat.sms
+        run: make PYTHON=python3
+
+      - name: Upload skat.sms artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: skat-sms-rom
+          path: skat.sms
